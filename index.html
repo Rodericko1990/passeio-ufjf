@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Passeio pelo campus da UFJF</title>
+<meta name="description" content="Ande e voe pelo campus da Universidade Federal de Juiz de Fora em 3D, em escala real, direto no navegador. Maquete independente, sem vínculo com a universidade.">
+<meta property="og:title" content="Passeio pelo campus da UFJF"><meta property="og:description" content="Ande e voe pelo campus da Universidade Federal de Juiz de Fora em 3D, em escala real, direto no navegador. Maquete independente, sem vínculo com a universidade."><meta property="og:type" content="website"><link rel="icon" type="image/png" href="icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(letras/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(letras/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letras/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(letras/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--mata:#0f2418;--giz:#f4efe6;--tijolo:#c25b41;--flor:#a77be0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--mata);color:var(--giz);font:500 16px/1.4 Barlow,"Avenir Next",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:600 16px/1 Barlow,"Avenir Next",system-ui,sans-serif;color:var(--giz);background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--flor);outline-offset:2px}
+h1,h2,#onde b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700}
+#tela{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;outline:0}#tela.pega{cursor:grabbing}.preso #tela{cursor:none}
+#veu{position:fixed;inset:0;background:var(--mata);opacity:0;pointer-events:none;transition:opacity .28s;z-index:1}#veu.on{opacity:1}
+#capa{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0f241800 20%,#0f2418d9 70%,#0f2418),url(capa.jpg) 50% 50%/cover;padding:24px max(22px,var(--r)) calc(34px + var(--b)) max(22px,var(--l));z-index:5;transition:opacity .8s}
+#capa.fim{opacity:0;pointer-events:none}#capa[hidden]{display:none}
+h1{font-size:clamp(42px,11vw,84px);line-height:.93;margin:0 0 12px;max-width:8.5em;text-wrap:balance}
+#capa p{margin:0 0 20px;max-width:36em}
+#barra{height:8px;background:#f4efe633;border-radius:4px;overflow:hidden;max-width:560px}#barra i{display:block;height:100%;background:var(--tijolo);transform:scaleX(0);transform-origin:0 0}
+#quanto{margin-top:10px;font-size:15px;max-width:36em}.erro #barra{display:none}.erro #quanto{font-size:17px}
+.hud{position:fixed;z-index:2;opacity:0;transition:opacity .5s}.vivo .hud{opacity:1}.preso .hud:not(#onde){opacity:.35}
+#onde{top:calc(12px + var(--t));left:max(16px,var(--l));right:140px;pointer-events:none;text-shadow:0 1px 8px #000b}#onde b{display:block;font-size:28px;line-height:1.05}
+#abre{top:calc(10px + var(--t));right:max(14px,var(--r));background:var(--tijolo);border-radius:10px;padding:0 18px}
+#modo{bottom:calc(26px + var(--b));left:50%;transform:translateX(-50%);display:flex;background:#0f2418d9;border-radius:12px;padding:4px}#modo button{padding:0 20px;border-radius:9px}#modo [aria-pressed=true]{background:var(--giz);color:var(--mata)}
+#ajuda{left:max(16px,var(--l));bottom:calc(24px + var(--b));display:grid;grid-template-columns:auto auto;gap:5px 10px;align-items:center;font-size:15px;line-height:1.15;background:#0f2418cc;border-radius:12px;padding:12px 14px;pointer-events:none;transition:opacity 1.2s 6s}#ajuda.ja{opacity:0!important}
+#ajuda kbd{font:600 13px/1 Barlow,system-ui,sans-serif;background:var(--giz);color:var(--mata);border-radius:5px;padding:4px 7px;justify-self:start;white-space:nowrap}.so-voa{display:none}.voa .so-voa{display:contents}.voa .so-anda{display:none}.so-anda{display:contents}
+#pau{left:calc(20px + var(--l));bottom:calc(92px + var(--b));width:128px;height:128px;border-radius:50%;background:#0f24188c;border:2px solid #f4efe666;touch-action:none}#pau i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--giz)}
+#mao{right:calc(18px + var(--r));bottom:calc(92px + var(--b));display:grid;gap:10px;justify-items:end}#mao button{min-width:58px;height:58px;border-radius:29px;background:#0f24188c;border:2px solid #f4efe666;touch-action:none;padding:0 14px}#mao svg{width:22px;height:22px;display:block;margin:auto}#mao [aria-pressed=true]{background:var(--giz);color:var(--mata)}
+#desce{display:none}.voa #desce{display:block}
+@media(pointer:coarse){#ajuda{display:none}}@media(pointer:fine){#pau,#mao{display:none}}
+#cred{bottom:calc(5px + var(--b));right:max(8px,var(--r));font-size:13px;line-height:1.1;text-shadow:0 1px 4px #000;text-align:right}#cred a{color:inherit}
+#aviso{left:50%;bottom:calc(92px + var(--b));transform:translateX(-50%);background:var(--giz);color:var(--mata);border-radius:10px;padding:11px 16px;width:max-content;max-width:min(88vw,30em);text-align:center;pointer-events:none;opacity:0!important}#aviso.on{opacity:1!important}
+#lista{position:fixed;inset:auto 0 0 0;max-height:78%;overflow-y:auto;background:var(--mata);z-index:4;border-radius:18px 18px 0 0;padding:18px max(16px,var(--r)) calc(22px + var(--b)) max(16px,var(--l));transform:translateY(105%);visibility:hidden;transition:transform .28s,visibility .28s;-webkit-overflow-scrolling:touch}
+#lista.on{transform:none;visibility:visible}#lista h2{font-size:28px;line-height:1;margin:0}#lista h2:not(header h2){font-size:22px;margin:20px 0 9px}#lista header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#fecha{background:#f4efe61f;border-radius:10px;padding:0 16px}
+.itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.itens button{background:#f4efe614;border-radius:10px;text-align:left;padding:13px 14px;line-height:1.2;min-height:50px}.itens button:hover{background:#f4efe62b}
+#qual{display:flex;flex-wrap:wrap;gap:6px}#qual button{background:#f4efe614;border-radius:9px;padding:0 13px}#qual [aria-pressed=true]{background:var(--giz);color:var(--mata)}
+.nota{font-size:14px;margin:12px 0 0;max-width:60em}.nota a{color:inherit}
+#abre[aria-expanded="true"]~#cred{visibility:hidden}@media(min-width:760px){#abre[aria-expanded="true"]{visibility:hidden}#lista{left:auto;right:14px;top:14px;bottom:14px;width:440px;max-height:none;border-radius:16px;transform:translateX(110%)}}
+@media(max-height:520px){#pau{width:104px;height:104px;bottom:calc(20px + var(--b))}#mao{bottom:calc(20px + var(--b));grid-auto-flow:column}#modo{bottom:calc(12px + var(--b))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="tela" tabindex="0" aria-label="Campus em 3D. Use as teclas W, A, S e D ou as setas para andar e arraste para olhar."></canvas><div id="veu"></div>
+<div id="onde" class="hud"><b id="nome" aria-live="polite">Praça Cívica</b></div>
+<button id="abre" class="hud" aria-haspopup="dialog" aria-expanded="false">Lugares</button>
+<div id="ajuda" class="hud"><kbd>W A S D</kbd><span>anda <span class="so-voa">voando</span></span><kbd>arraste</kbd><span>olha em volta</span><kbd>Shift</kbd><span>vai mais rápido</span><span class="so-anda"><kbd>Espaço</kbd><span>pula</span></span><span class="so-voa"><kbd>E</kbd><span>sobe</span><kbd>Q</kbd><span>desce</span></span><kbd>F</kbd><span>troca entre andar e voar</span></div>
+<div id="modo" class="hud" role="group" aria-label="Modo"><button id="andar" aria-pressed="true">Andar</button><button id="voar" aria-pressed="false">Voar</button></div>
+<div id="pau" class="hud" aria-hidden="true"><i></i></div>
+<div id="mao" class="hud"><button id="correr" aria-pressed="false">Correr</button><button id="sobe" aria-label="Pular ou subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button id="desce" aria-label="Descer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+<div id="aviso" class="hud" role="status"></div>
+<div id="cred" class="hud">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+<section id="lista" role="dialog" aria-label="Lugares e ajustes"><header><h2>Lugares</h2><button id="fecha">Fechar</button></header><div id="itens-pe" class="itens"></div><h2>Do alto</h2><div id="itens-ar" class="itens"></div><h2>Qualidade da imagem</h2><div id="qual" role="group" aria-label="Qualidade da imagem"><button data-q="auto">Automática</button><button data-q="leve">Leve</button><button data-q="media">Média</button><button data-q="alta">Alta</button><button data-q="maxima">Máxima</button></div><p class="nota">A automática se ajusta para o passeio não engasgar. Se a imagem estiver travando, escolha Leve. <span id="ritmo"></span></p><h2 id="t-prog" hidden>Versão completa</h2><p class="nota" id="prog" hidden>O programa para Mac e Windows tem mais árvores, reflexos e detalhes. <a id="baixa" target="_blank" rel="noopener">Baixe no GitHub</a>.</p><h2>Sobre</h2><p class="nota">Maquete independente, sem vínculo com a universidade. Fachadas feitas a partir de fotos e do mapa; as salas atrás dos vidros são inventadas. Murais e marcas ficaram de fora de propósito.</p><p class="nota">Ruas, prédios e áreas verdes: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, ODbL. Relevo do campus: Guilherme Júnior e Guimarães (2023), CC BY-NC 4.0, uso não comercial. Relevo da cidade: Terrain Tiles e SRTM. Alturas do entorno: Google Open Buildings, CC BY 4.0. Leitura dos dados: meshoptimizer, de Arseny Kapoulkine, licença MIT. Letra Barlow, de The Barlow Project Authors, licença OFL 1.1. Tudo foi adaptado para esta maquete.</p></section>
+<div id="capa"><h1>Passeio pelo campus da UFJF</h1><p>Em escala real, no fim da tarde. Ande pela Praça Cívica, corra em volta do lago ou levante voo e veja tudo de cima.</p><div id="barra"><i></i></div><div id="quanto" role="status">Preparando…</div></div>
+<script src="js/meshopt_decoder.js"></script><script src="js/passeio.js"></script><script>comeca();</script>
+</body></html>
